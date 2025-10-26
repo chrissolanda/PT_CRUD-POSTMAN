@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Legend Hero's</title>
+  <style>
+   
+    * {
+      box-sizing: border-box;
+      transition: all 0.3s ease;
+    }
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #000;
+      margin: 0;
+      padding: 0;
+      color: #0ff; 
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    h1 {
+      margin: 30px 0 20px;
+      color: #0ff;
+      text-shadow: 0 0 5px #0ff, 0 0 15px #0ff;
+      font-weight: 600;
+    }
+
+
+    form {
+      background: rgba(0,0,0,0.85);
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px #0ff;
+      width: 90%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 1px solid #0ff;
+    }
+    input, textarea {
+      font-size: 1rem;
+      padding: 10px 14px;
+      border: 2px solid #0ff;
+      border-radius: 8px;
+      outline: none;
+      background: #111;
+      color: #0ff;
+    }
+    input:focus, textarea:focus {
+      border-color: #0ff;
+      box-shadow: 0 0 10px #0ff;
+    }
+    textarea {
+      resize: none;
+      min-height: 80px;
+    }
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      color: white;
+      background: linear-gradient(90deg, #0ff, #0f0);
+      box-shadow: 0 0 10px #0ff;
+    }
+    button:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 15px #0ff, 0 0 20px #0f0;
+    }
+
+    /* --- Item List --- */
+    #itemList {
+      margin-top: 30px;
+      width: 90%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 50px;
+    }
+    .item {
+      background: rgba(0,0,0,0.85);
+      padding: 15px 20px;
+      border-radius: 14px;
+      box-shadow: 0 0 15px #0ff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: fadeIn 0.3s ease;
+    }
+    .item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px #0ff, 0 0 30px #0f0;
+    }
+    .item-info {
+      flex: 1;
+    }
+    .item-info strong {
+      font-size: 1.1rem;
+      color: #0ff;
+      text-shadow: 0 0 5px #0ff;
+    }
+    .item-info small {
+  display: block;
+  color: #0ff;       
+  margin-top: 3px;
+
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    .actions button {
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      border-radius: 6px;
+      color: white;
+      font-weight: 500;
+      border: none;
+    }
+    .edit {
+      background: linear-gradient(90deg, #0ff, #0f0);
+    }
+    .delete {
+      background: linear-gradient(90deg, #f0f, #f00);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <h1>Mobile Legend Hero's</h1>
+
+  <form id="itemForm">
+    <input type="hidden" id="itemId" />
+    <input type="text" id="name" placeholder="Enter item name" required />
+    <textarea id="description" placeholder="Enter item description" required></textarea>
+    <button type="submit">Save Item</button>
+  </form>
+
+  <div id="itemList"></div>
+
+  <script>
+    const form = document.getElementById("itemForm");
+    const itemList = document.getElementById("itemList");
+    const idField = document.getElementById("itemId");
+    const nameField = document.getElementById("name");
+    const descField = document.getElementById("description");
+
+   
+    let items = [
+      {id: 1, name: "Neon Item 1", description: "This is a glowing neon item."},
+      {id: 2, name: "Neon Item 2", description: "Another neon example."}
+    ];
+
+    function renderItems() {
+      itemList.innerHTML = "";
+      if(items.length === 0){
+        itemList.innerHTML = "<p style='text-align:center;color:#0ff;'>No items yet. Add one above! ⚡</p>";
+        return;
+      }
+      items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div class="item-info">
+            <strong>${item.name}</strong>
+            <small>${item.description}</small>
+          </div>
+          <div class="actions">
+            <button class="edit">Edit</button>
+            <button class="delete">Delete</button>
+          </div>
+        `;
+        // Edit button
+        div.querySelector(".edit").addEventListener("click", () => {
+          idField.value = item.id;
+          nameField.value = item.name;
+          descField.value = item.description;
+          nameField.focus();
+        });
+        // Delete button
+        div.querySelector(".delete").addEventListener("click", () => {
+          if(confirm("Delete this item?")) {
+            items = items.filter(i => i.id !== item.id);
+            renderItems();
+          }
+        });
+        itemList.appendChild(div);
+      });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = nameField.value.trim();
+      const description = descField.value.trim();
+      const id = idField.value;
+
+      if(!name || !description) return alert("Please fill all fields!");
+
+      if(id){
+        // Edit existing
+        items = items.map(i => i.id == id ? {id: i.id, name, description} : i);
+      } else {
+        // Add new
+        const newId = items.length ? Math.max(...items.map(i=>i.id)) + 1 : 1;
+        items.push({id: newId, name, description});
+      }
+
+      form.reset();
+      idField.value = "";
+      renderItems();
+    });
+
+    renderItems();
+  </script>
+</body>
+</html>
